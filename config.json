@@ -1,0 +1,9 @@
+{
+    "N": 256,
+    "CP_LEN": 16,
+    "MODULATION_ORDER": 4,
+    "CARRIER_FREQ": 5e9,
+    "SAMPLE_RATE": 1e6,
+    "SNR_dB": 25,
+    "doppler_threshold": 0.0479
+}

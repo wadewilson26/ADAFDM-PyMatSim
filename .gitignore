@@ -1,0 +1,34 @@
+# ==========================================
+# PYTHON ARTIFACTS
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# ==========================================
+# MATLAB ARTIFACTS
+# ==========================================
+*.asv
+*.log
+*.bak
+
+# ==========================================
+# RUNTIME HARDWARE-IN-THE-LOOP (HITL) ARTIFACTS
+# ==========================================
+# Generated audio and ground-truth data files from acoustic scripts
+adafdm_hitl_tx.wav
+hitl_payload_ints.npy
+hitl_pilot_symbols.npy
+
+# ==========================================
+# GENERATED GRAPHS & TELEMETRY OUTPUTS
+# ==========================================
+# Ignore generated images inside subfolders so build outputs aren't committed
+graphs/Theoretical_Baseline/*.png
+graphs/MATLAB_CoSimulation/*.png
+graphs/Acoustic_HITL/*.png
