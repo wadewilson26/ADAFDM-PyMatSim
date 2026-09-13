@@ -22,6 +22,11 @@ ENV/
 # ==========================================
 # Generated audio and ground-truth data files from acoustic scripts
 adafdm_hitl_tx.wav
+afdm_tx.wav
+ofdm_tx.wav
+afdm_loop.wav
+ofdm_loop.wav
+
 hitl_payload_ints.npy
 hitl_pilot_symbols.npy
 

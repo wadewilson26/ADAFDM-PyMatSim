@@ -43,15 +43,21 @@ def main():
             run_matlab_script("simulate_mission.m") 
             
         elif choice == '3':
-            print("\n--- ACOUSTIC HARDWARE-IN-THE-LOOP ---")
-            print("A. Generate new TX Audio File (adafdm_hitl_tx.wav)")
-            print("B. Run RX Acoustic Radar (Walk Test)")
-            sub_choice = input("Select A or B: ").strip().upper()
+            print("\n--- ACOUSTIC HARDWARE-IN-THE-LOOP (PILLAR 3) ---")
+            print("A. Demo 1: Live UDP Control Plane (Continuous Walking & Phone UI)")
+            print("B. Demo 2: Static BER Validation (Math/Acoustic Demodulation)")
+            print("C. Utility: Generate TX Audio Files")
+            sub_choice = input("Select A, B, or C: ").strip().upper()
             
             if sub_choice == 'A':
-                run_python_script("acoustic_tx_hitl.py")
+                # Launches your new seamless asynchronous tracking script
+                run_python_script("live_control_plane.py")
             elif sub_choice == 'B':
+                # Launches your older script to prove the BER math works
                 run_python_script("acoustic_rx_hitl_graphs.py")
+            elif sub_choice == 'C':
+                # Runs your file generation utility
+                run_python_script("acoustic_tx_hitl.py")
             else:
                 print("Invalid selection. Returning to main menu.")
                 
