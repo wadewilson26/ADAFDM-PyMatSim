@@ -1,103 +1,100 @@
 # Adaptive ADAFDM: A Computationally Efficient Hybrid Multicarrier Architecture
 
 ## Overview
-This repository contains a complete, cross-platform Software-Defined Radio (SDR) simulation suite developed for advanced digital signal processing research. It models a closed-loop adaptive communication system designed for high-mobility environments, such as autonomous UAVs and high-speed vehicular networks.
+This repository contains a complete, cross-platform Software-Defined Radio (SDR) simulation suite developed for advanced digital signal processing research. It models a closed-loop adaptive communication system designed for high-mobility environments, such as autonomous UAVs, low-earth orbit (LEO) satellites, and high-speed vehicular networks.
 
 The architecture dynamically toggles between standard **OFDM** (Orthogonal Frequency Division Multiplexing) and **AFDM** (Affine Frequency Division Multiplexing) to optimize the trade-off between link reliability under severe Doppler spread and baseband computational load. 
 
-This suite features a unified state machine, cross-language Python-to-MATLAB bridging, and a physical Acoustic Hardware-in-the-Loop (HITL) radar for real-world environmental testing.
+This suite features a unified state machine, cross-language Python-to-MATLAB bridging, and an advanced **Acoustic Hardware-in-the-Loop (HITL) network** that uses live UDP socket programming and smartphone hardware to physically demonstrate the adaptive algorithm in real-time.
 
 ---
 
 ## The Problem & Proposed Solution
-While OFDM is computationally lightweight ($\mathcal{O}(N \log N)$), it suffers catastrophic Inter-Carrier Interference (ICI) in doubly-dispersive channels caused by high-speed movement. AFDM utilizes discrete linear chirps ($\Lambda_{c1}, \Lambda_{c2}$) to achieve full delay-Doppler diversity, maintaining a robust link, but requires heavy $\mathcal{O}(N^3)$ matrix inversions for LMMSE equalization. Running AFDM continuously on embedded hardware is often computationally prohibitive.
 
-**The Hybrid Gearbox:** This project implements an Adaptive ADAFDM Controller that acts as a physical layer "gearbox." 
-* A custom FFT-based Doppler estimator evaluates the channel's mobility using a 1-symbol pilot sequence.
-* A mathematically derived switching threshold ($\gamma_{doppler} = 0.0479$) routes low-mobility frames to the OFDM pipeline and reserves the heavy AFDM equalizer exclusively for high-mobility transit bursts.
+### The Mathematical Bottleneck
+Standard OFDM is computationally lightweight ($\mathcal{O}(N \log N)$ via the FFT). However, in doubly-dispersive channels (where signals suffer from both multipath delay and severe Doppler shifts), OFDM subcarriers lose orthogonality, resulting in catastrophic Inter-Carrier Interference (ICI). 
+
+AFDM solves this by utilizing the Discrete Affine Fourier Transform (DAFT). By modulating data onto discrete linear chirps defined by parameters $c_1$ and $c_2$, AFDM achieves full delay-Doppler diversity, maintaining a robust link. However, this resilience requires heavy $\mathcal{O}(N^3)$ matrix inversions for Linear Minimum Mean Square Error (LMMSE) equalization at the receiver. Running AFDM continuously on embedded hardware drains battery and causes processing bottlenecks.
+
+### The Hybrid Gearbox Architecture
+This project implements an Adaptive ADAFDM Controller that acts as a physical layer "gearbox." 
+* A custom zero-padded FFT Doppler estimator evaluates the channel's mobility in real-time.
+* A mathematically derived switching threshold ($\gamma_{doppler}$) routes low-mobility bursts to the standard OFDM pipeline.
+* The system reserves the heavy AFDM LMMSE equalizer exclusively for high-mobility transit bursts, drastically reducing total CPU load while maintaining zero-error communication.
 
 ---
 
 ## 🏗️ System Architecture: The Three Pillars
 
-| Pillar | Environment | Description |
+| Pillar | Environment | Technical Execution |
 | :--- | :--- | :--- |
-| **1. Theoretical Baseline** | Pure Python | Monte Carlo simulations deriving theoretical Bit Error Rate (BER) curves, threshold derivation, and baseband CPU execution benchmarks. |
-| **2. Co-Simulation Dashboard** | Python $\rightarrow$ MATLAB | A high-fidelity physics engine. Python generates the logical data payload; MATLAB dynamically constructs the True DAFT Effective Channel ($H_{eff}$) and applies LMMSE equalization, rendering a live 6-panel telemetry dashboard. |
-| **3. Acoustic HITL Radar** | Python + Air | Physical validation. Transmits a modulated acoustic waveform + 4.8 kHz radar beacon through computer speakers. The receiver uses a microphone to calculate real-world Doppler shifts from a walking subject to trigger adaptive algorithm switching. |
+| **1. Theoretical Baseline** | Pure Python | Executes Monte Carlo simulations across AWGN and Rayleigh fading channels. Generates theoretical Bit Error Rate (BER) curves, derives the $\gamma_{doppler}$ threshold, and logs baseline baseband CPU execution times. |
+| **2. Co-Simulation** | Python $\rightarrow$ MATLAB | A high-fidelity physics engine. Python generates logical QPSK payloads; MATLAB dynamically constructs the True DAFT Effective Channel matrix ($H_{eff}$) and applies LMMSE equalization. Renders a live 6-panel telemetry dashboard (Constellations, Channel Impulse Responses, and Spectrograms). |
+| **3. Acoustic HITL** | Airwaves & UDP | Transmits a $4000\text{ Hz}$ QPSK-modulated acoustic waveform alongside a continuous $4800\text{ Hz}$ radar beacon. The receiver calculates physical Doppler shifts from a walking subject and triggers asynchronous UDP packets to swap the transmitter's mode. |
 
 ---
 
 ## ⚙️ Installation & Setup
 
-### Prerequisites
+### Laptop Prerequisites
 1. **Python 3.8+** installed.
 2. **MATLAB** (R2021a or newer recommended) installed and added to your system PATH.
-3. A working microphone and speaker (for the Acoustic HITL module).
+3. MATLAB Engine API for Python (Install by running `python setup.py install` from your MATLAB `/extern/engines/python` folder).
+4. Required libraries: `pip install numpy scipy matplotlib sounddevice`
 
-### Required Python Libraries
-Open your terminal and install the required dependencies:
-```bash
-pip install numpy scipy matplotlib sounddevice
-```
-
-### MATLAB Engine Setup (For Pillar 2)
-To allow Python to communicate with MATLAB seamlessly, ensure you have the MATLAB Engine API for Python installed.
-
-1. Open your terminal/command prompt.
-2. Navigate to your MATLAB installation folder, e.g., `cd "C:\Program Files\MATLAB\R2023a\extern\engines\python"`
-3. Run: `python setup.py install`
+### Phone Transmitter Setup (Pillar 3)
+To run the live walking demonstration, an Android device is required to act as the transmitting node.
+1. Install **Pydroid 3** from the Google Play Store.
+2. Ensure both the phone and laptop are connected to the same Local Area Network (Wi-Fi).
+3. Transfer the `live_tx_phone.py` script and the generated `_loop.wav` files to the phone's storage.
+4. Update the IP address in `live_control_plane.py` to match your phone's local IP.
 
 ---
 
-## 🚀 How to Run the Simulation
-The entire project is unified under a single terminal interface. Do not run the individual scripts directly; always use the master controller.
-
-1. Clone the repository and navigate to the folder.
-2. Run the master controller:
+## 🚀 Deployment & Operation
+The entire project is unified under a single terminal interface. Do not run individual scripts directly; use the master controller to ensure all modules inherit the same variables from `config.json`.
 
 ```bash
 python adafdm_run_all.py
 ```
 
-You will be greeted by the deployment menu:
+### Hardware Demonstration Modes (Pillar 3)
+Selecting **Option 3** opens the hardware presentation menu:
+*   **A. Demo 1 (Live Control Plane):** Launches the asynchronous tracking radar. Requires a 3-second stationary calibration period to lock the baseline frequency, after which physical walking triggers UDP state changes to the phone. Auto-saves timestamped spectrograms to `graphs/live_demo/`.
+*   **B. Demo 2 (Static BER Validation):** Demodulates the physical acoustic recording, equalizes the channel, and compares the recovered bits against the `hitl_payload_ints.npy` ground-truth matrix to validate real-world BER.
+*   **C. Utility (File Generation):** Synthesizes baseband symbols, upconverts to passband audio, injects the $4800\text{ Hz}$ beacon, and strips the sync headers to create seamless `.wav` loop files.
 
-```text
- ============================================================
-  🚀 ADAFDM MASTER CONTROL DASHBOARD
- ============================================================
-  1. [Pillar 1] Theoretical Baseline (Python BER & Mission)
-  2. [Pillar 2] Adaptive Mission Co-Simulation (MATLAB Dashboard)
-  3. [Pillar 3] Physical Acoustic HITL Radar (Audio/Airwaves)
-  4. Exit
- ============================================================
+### Global Configuration (`config.json`)
+Core parameters are managed centrally to prevent matrix dimension mismatches between Python and MATLAB.
+
+```json
+{
+    "N": 256,
+    "CP_LEN": 16,
+    "SNR_DB": 20,
+    "DOPPLER_MAX": 0.1
+}
 ```
-
-### Modifying System Parameters
-To change core variables like subcarrier count ($N$), Cyclic Prefix length, or signal-to-noise ratio, **do not edit the code**. Open `config.json` and change the parameters there. Both Python and MATLAB are hard-coded to read from this central state machine to prevent matrix dimension mismatches.
 
 ---
 
 ## 📂 Repository Structure
-* `adafdm_run_all.py`: The master terminal interface.
-* `config.json`: The central configuration state machine.
-* `run_experiments.py` (Pillar 1): Orchestrates the theoretical bounds and threshold derivation.
-* `simulate_mission.m` (Pillar 2): MATLAB engine executing genuine DAFT math and rendering the telemetry dashboard.
-* `acoustic_tx_hitl.py` & `acoustic_rx_hitl_graphs.py` (Pillar 3): Generates passband audio files and runs the live microphone radar.
-* `afdm_modem.py` / `ofdm_modem.py`: Modulation pipelines (IDAFT/CPP and IFFT/CP).
-* `equalizers.py`: Matched LMMSE receivers and Effective Channel matrix construction.
-* `estimators.py`: Zero-padded FFT frequency-domain estimator for extracting Doppler shifts.
-* `graphs/`: Auto-generated high-resolution PNG outputs, perfectly sorted into subdirectories.
-* `archive/`: Deprecated prototype scripts.
+* **`adafdm_run_all.py`**: Master CLI dashboard and process manager.
+* **`config.json`**: Central state machine.
+* **`run_experiments.py`**: Core logic for Pillar 1 theoretical bounds.
+* **`simulate_mission.m`**: Core logic for Pillar 2 MATLAB engine.
+* **`live_control_plane.py`**: The live UDP microphone radar and decision engine.
+* **`acoustic_tx_hitl.py`**: Automated physical waveform upconverter and stripper.
+* **`live_tx_phone.py`**: Pydroid UI and threaded audio engine.
+* **`hitl_payload_ints.npy`**: Shared mathematical ground-truth.
+* **`modems/`**: Contains `afdm_modem.py` (DAFT) and `ofdm_modem.py` (FFT).
+* **`graphs/`**: Auto-generated outputs (includes `.gitkeep` for directory structure preservation).
 
 ---
 
-## Key Simulation Results
-Tested over a 200-frame mission profile (70% hover, 30% high-speed transit) over a doubly-dispersive channel with AWGN:
+## 📊 Key Simulation Results
+Tested over a 200-frame UAV mission profile (70% hover, 30% high-speed transit) over a doubly-dispersive acoustic channel:
 
-* **Compute Savings:** Reduced total baseband processing time by 65.0% compared to an Always-AFDM baseline.
-* **Link Reliability:** Maintained a robust overall BER, yielding a 23x improvement in link reliability compared to an Always-OFDM baseline.
-* **Empirical Validation:** Demonstrated the real-world $\mathcal{O}(N^3)$ computational spike on local hardware using MATLAB's `tic`/`toc` benchmarking.
-
-## Future Scope: Hardware Deployment
-This cross-platform simulation serves as the algorithmic validation phase for physical deployment. Future work includes porting the core logic to embedded microcontrollers or FPGA hardware (such as the Sipeed Tang Primer 20K or Tang Nano 20K) to evaluate fixed-point quantization effects, continuous real-time execution limits, and multi-sensor autonomous drone integration.
+* **Computational Efficiency:** Reduced total baseband processing time by 65.0% compared to an Always-AFDM baseline.
+* **Link Reliability:** Yielded a 23x improvement in link reliability compared to an Always-OFDM baseline, preventing ICI-induced data loss during high-mobility bursts.
+* **Hardware Validation:** Successfully demonstrated sub-second remote gearbox switching using physical acoustic Doppler shifts, proving the algorithm's viability for real-world SDR integration.
