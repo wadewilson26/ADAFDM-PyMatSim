@@ -39,8 +39,10 @@ This project implements an Adaptive ADAFDM Controller that acts as a physical la
 ### Laptop Prerequisites
 1. **Python 3.8+** installed.
 2. **MATLAB** (R2021a or newer recommended) installed and added to your system PATH.
-3. MATLAB Engine API for Python (Install by running `python setup.py install` from your MATLAB `/extern/engines/python` folder).
-4. Required libraries: `pip install numpy scipy matplotlib sounddevice`
+3. **MATLAB Engine API for Python:**
+   * *For MATLAB R2022b and newer:* Run `python -m pip install matlabengine` in your terminal.
+   * *For older versions:* Navigate to your MATLAB `/extern/engines/python` folder and run `python setup.py install`.
+4. **Required libraries:** `pip install numpy scipy matplotlib sounddevice`
 
 ### Phone Transmitter Setup (Pillar 3)
 To run the live walking demonstration, an Android device is required to act as the transmitting node.
