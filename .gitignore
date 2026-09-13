@@ -36,3 +36,11 @@ hitl_pilot_symbols.npy
 graphs/Theoretical_Baseline/*.png
 graphs/MATLAB_CoSimulation/*.png
 graphs/Acoustic_HITL/*.png
+graphs/live_demo/*.png
+
+# ... EXCEPT for the hidden .gitkeep file
+!graphs/Theoretical_Baseline/.gitkeep
+!graphs/MATLAB_CoSimulation/.gitkeep
+!graphs/Acoustic_HITL/.gitkeep
+!graphs/live_demo/.gitkeep
+
