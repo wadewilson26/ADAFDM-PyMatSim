@@ -18,8 +18,12 @@ def run_python_script(script_name):
         print(f"\n❌ Error: Could not find '{script_name}' in this directory.")
         return
     print(f"\n🟢 Launching {script_name}...")
-    subprocess.run([sys.executable, script_name])
-
+    try:
+        subprocess.run([sys.executable, script_name])
+    except KeyboardInterrupt:
+        # This prevents the master dashboard from crashing when you press Ctrl+C
+        pass
+    print(f"\n✅ Returned to Master Dashboard.")
 def run_matlab_script(script_name):
     if not os.path.exists(script_name):
         print(f"\n❌ Error: Could not find '{script_name}' in this directory.")

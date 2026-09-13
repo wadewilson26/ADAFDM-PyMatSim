@@ -5,6 +5,8 @@ import matplotlib.pyplot as plt
 from scipy.signal import spectrogram
 import queue
 import sys
+import os
+from datetime import datetime
 
 # --- System Parameters ---
 fs_audio = 44100
@@ -115,6 +117,34 @@ except KeyboardInterrupt:
     plt.xlabel('Time (s)')
     plt.colorbar(label='Power (dB)')
     plt.tight_layout()
+    
+    # --- AUTO-SAVE GRAPH FEATURE ---
+    # 1. Create the graphs folder and live_demo subfolder if they don't exist
+    save_dir = os.path.join("graphs", "live_demo")
+    os.makedirs(save_dir, exist_ok=True)
+    
+    # 2. Determine the next sequential number (1, 2, 3...)
+    existing_files = [f for f in os.listdir(save_dir) if f.startswith("doppler_spectrogram_") and f.endswith(".png")]
+    next_index = 1
+    
+    if existing_files:
+        indices = []
+        for f in existing_files:
+            try:
+                # Extract the number from 'doppler_spectrogram_X.png'
+                idx = int(f.split('_')[-1].split('.')[0])
+                indices.append(idx)
+            except ValueError:
+                pass
+        if indices:
+            next_index = max(indices) + 1
+            
+    # 3. Generate the clean filename and save
+    filename = f"doppler_spectrogram_{next_index}.png"
+    filepath = os.path.join(save_dir, filename)
+    
+    plt.savefig(filepath, dpi=300, bbox_inches='tight')
+    print(f"📁 Graph automatically saved to: {filepath}")
     
     print("✅ Spectrogram ready! Close the image window to exit.")
     plt.show()
