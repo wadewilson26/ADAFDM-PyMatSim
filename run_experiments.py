@@ -2,15 +2,22 @@ import numpy as np
 import matplotlib.pyplot as plt
 import time
 import os
+import json
 
 # Set seed for perfect reproducibility in academic reporting
 np.random.seed(42)
+
+# 1. READ THE UNIFIED STATE MACHINE (Dynamically load config.json)
+with open('config.json', 'r') as f:
+    config = json.load(f)
+
+# Inherit N globally for the simulation functions
+N = config["N"]
 
 from ofdm_modem import generate_qpsk_symbols, ofdm_modulate, ofdm_demodulate_lmmse, demap_qpsk
 from afdm_modem import afdm_modulate, afdm_demodulate
 from channel_models import apply_doubly_dispersive_channel, add_awgn
 from equalizers import build_afdm_effective_channel, lmmse_equalize
-from config import N
 
 def run_ber_sim(snrs, dopplers, num_iterations=100):
     ber_ofdm = np.zeros((len(snrs), len(dopplers)))
@@ -66,18 +73,20 @@ def run_ber_sim(snrs, dopplers, num_iterations=100):
 if __name__ == "__main__":
     print("Running experiments... This will take a moment due to increased iterations for smooth curves.")
     
-    # Experiment 1: BER vs SNR (Static Channel)
-    snrs = np.arange(0, 35, 5)
+    # 2. INHERIT SWEEP VARIABLES FROM CONFIG
+    snrs = np.array(config["SNR_SWEEP"])
     dopplers_static = [0.0]
+    
+    # Experiment 1: BER vs SNR (Static Channel)
     ber_o_snr, ber_a_snr = run_ber_sim(snrs, dopplers_static, num_iterations=100)
     
-    # Experiment 2: BER vs Doppler (Fixed SNR = 15dB)
-    fixed_snr = [15.0]
-    dopplers_dyn = np.array([0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.1, 0.25, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0])
+    # Experiment 2: BER vs Doppler (Fixed SNR inherited from config)
+    fixed_snr = [config["SNR_DB"]]
+    dopplers_dyn = np.array(config["DOPPLER_SWEEP"])
     ber_o_dop, ber_a_dop = run_ber_sim(fixed_snr, dopplers_dyn, num_iterations=100)
 
     # --- PRINCIPLED THRESHOLD DERIVATION ---
-    target_ber = 0.03  # Define our formal system failure limit (3%)
+    target_ber = config["TARGET_BER"]  # Inherited formal system failure limit
     ofdm_ber_curve = ber_o_dop[0, :]
     
     idx_exceed = np.argmax(ofdm_ber_curve > target_ber)
@@ -109,7 +118,7 @@ if __name__ == "__main__":
     ax2.semilogy(dopplers_dyn, np.maximum(adaptive, 1e-4), 'g-s', linewidth=4, markersize=9, alpha=0.4, label='Adaptive ADAFDM')
     ax2.semilogy(dopplers_dyn, np.maximum(ber_a_dop[0,:], 1e-4), 'r--x', linewidth=1.5, label='AFDM (Baseline)')
     
-    ax2.set_title('BER vs Doppler (SNR = 15 dB)')
+    ax2.set_title(f'BER vs Doppler (SNR = {fixed_snr[0]} dB)')
     ax2.set_xlabel('Max Normalized Doppler Shift')
     ax2.grid(True, which="both", ls="--")
     ax2.legend()
@@ -121,7 +130,8 @@ if __name__ == "__main__":
     
     print("\n--- Running Time-Domain Mission Profile ---")
     
-    total_frames = 200
+    # Inherit mission parameters from config
+    total_frames = config["MISSION_STEPS"]
     hover_ratio = 0.70
     hover_frames = int(total_frames * hover_ratio)
     transit_frames = total_frames - hover_frames
@@ -135,7 +145,7 @@ if __name__ == "__main__":
     err_always_ofdm, err_always_afdm, err_adaptive = 0, 0, 0
     ofdm_mode_count, afdm_mode_count = 0, 0
     
-    test_snr = 15.0
+    test_snr = config["SNR_DB"]
     try:
         gamma_thresh = gamma_doppler 
     except NameError:
@@ -240,7 +250,7 @@ if __name__ == "__main__":
         Line2D([0], [0], color='green', lw=2, linestyle='--', label='Derived Threshold')
     ]
     ax3.legend(handles=legend_elements, loc='upper right')
-    ax3.set_title('Adaptive Controller Mode Selection Across 200-Frame Mission')
+    ax3.set_title(f'Adaptive Controller Mode Selection Across {total_frames}-Frame Mission')
     ax3.set_xlabel('Frame Index')
     ax3.set_ylabel('Normalized Doppler Shift ($f_D$)')
     ax3.grid(True, linestyle='--', alpha=0.7)
