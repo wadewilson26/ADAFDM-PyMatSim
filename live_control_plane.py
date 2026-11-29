@@ -11,7 +11,7 @@ from datetime import datetime
 # --- System Parameters ---
 fs_audio = 44100
 chunk_duration = 0.5  
-PHONE_IP = "10.68.48.137" 
+PHONE_IP = "10.87.233.32" 
 UDP_PORT = 5005
 DOPPLER_THRESHOLD = 0.5  
 
